@@ -1,0 +1,5 @@
+split,Merah,Hijau,Hijau + angka,Angka saja,Tanpa sinyal,Jumlah
+train,1016,877,647,620,292,3452
+validation,235,239,171,153,66,864
+test,225,185,144,130,54,738
+Total,1476,1301,962,903,412,5054

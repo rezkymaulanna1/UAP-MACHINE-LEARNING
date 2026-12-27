@@ -1,0 +1,57 @@
+{
+  "nama": "CrossLight AI",
+  "tagline": "Satu foto, lima isyarat.",
+  "pilihan": "fokus",
+  "nama_model": {
+    "cnn": "CNN panorama",
+    "fokus": "CNN Fokus",
+    "mobile": "MobileNetV2"
+  },
+  "model": {
+    "cnn": "models/cnn.keras",
+    "fokus": "models/cnn_fokus.keras",
+    "mobile": "models/mobilenetv2.keras"
+  },
+  "jenis_data": "Image Data",
+  "label": [
+    "Merah",
+    "Hijau",
+    "Hijau + hitung mundur",
+    "Hitung mundur saja",
+    "Tanpa sinyal"
+  ],
+  "kode": [
+    "red",
+    "green",
+    "countdown_green",
+    "countdown_blank",
+    "none"
+  ],
+  "masukan": "RGB 0-255",
+  "bentuk_hwc": {
+    "cnn": [
+      160,
+      384,
+      3
+    ],
+    "fokus": [
+      144,
+      96,
+      3
+    ],
+    "mobile": [
+      160,
+      384,
+      3
+    ]
+  },
+  "data": {
+    "train": 3452,
+    "validation": 864,
+    "test": 738
+  },
+  "sumber": "https://github.com/samuelyu2002/ImVisible",
+  "pemilihan": "F1 makro validasi tertinggi",
+  "seed": 42,
+  "peringatan": "Prototipe akademik. Jangan gunakan untuk mengambil keputusan saat menyeberang."
+}

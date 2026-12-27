@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CrossLight AI · Mulai",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/mulai.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "subProcess": true
+    }
+  ]
+}

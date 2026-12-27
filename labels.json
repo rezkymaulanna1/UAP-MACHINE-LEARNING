@@ -1,0 +1,27 @@
+[
+  {
+    "id": 0,
+    "kode": "red",
+    "label": "Merah"
+  },
+  {
+    "id": 1,
+    "kode": "green",
+    "label": "Hijau"
+  },
+  {
+    "id": 2,
+    "kode": "countdown_green",
+    "label": "Hijau + hitung mundur"
+  },
+  {
+    "id": 3,
+    "kode": "countdown_blank",
+    "label": "Hitung mundur saja"
+  },
+  {
+    "id": 4,
+    "kode": "none",
+    "label": "Tanpa sinyal"
+  }
+]

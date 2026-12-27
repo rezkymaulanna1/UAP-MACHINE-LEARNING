@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Jelajahi lima isyarat lampu penyeberangan pejalan kaki dengan CNN Fokus, CNN panorama, dan MobileNetV2.">
+  <title>CrossLight AI · Satu foto, lima isyarat</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+{% include 'icons.html' %}
+{% macro ico(name) -%}<svg class="ic" aria-hidden="true"><use href="#i-{{name}}"></use></svg>{%- endmacro %}
+{% macro brand() -%}<a class="logo" href="#beranda" aria-label="CrossLight AI, beranda"><img src="/static/icon.svg" alt="" width="40" height="40"><span>CrossLight <strong>AI</strong></span></a>{%- endmacro %}
+<a class="skip" href="#analisis">Langsung ke analisis foto</a>
+<header class="top">
+  <div class="wrap top-in">
+    {{brand()}}
+    <nav id="nav" aria-label="Menu utama">
+      <a href="#beranda" aria-current="page">Beranda</a>
+      <a href="#analisis">Analisis foto</a>
+      <a href="#performa">Performa</a>
+      <button class="text-btn" data-open="guide">Panduan</button>
+    </nav>
+    <div class="horizontal top-actions">
+      <button class="theme-btn" id="theme" type="button" aria-pressed="false" aria-label="Ubah ke malam">{{ico('moon')}}{{ico('sun')}}<span>Malam</span></button>
+      <button class="round menu" id="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">{{ico('menu')}}{{ico('close')}}</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="beranda" class="hero" aria-labelledby="headline">
+    <div class="sky"><canvas id="city" aria-label="Ilustrasi dua orang berjalan di zebra cross saat lampu hijau dan berhenti saat lampu merah." role="img"></canvas></div>
+    <div class="wrap hero-in">
+      <div class="story">
+        <div class="eyebrow"><i class="crossing" aria-hidden="true"></i> Visi komputer <span class="tiny-dot"></span> Transportasi</div>
+        <h1 id="headline">Satu foto,<br><em>lima isyarat.</em></h1>
+        <p>Kenali status lampu penyeberangan pejalan kaki dari satu foto. Lihat bagian yang disorot model dan bandingkan hasil prediksinya.</p>
+        <div class="horizontal actions">
+          {% if konfigurasi.demo %}
+          <button class="btn primary" id="try">{{ico('play')}}Mulai demo</button>
+          <button class="btn secondary" data-open="guide">{{ico('help')}}Panduan</button>
+          {% else %}
+          <button type="button" class="btn primary" data-upload>{{ico('upload')}}Unggah foto</button>
+          <button type="button" class="btn secondary" id="try">{{ico('play')}}Coba contoh</button>
+          {% endif %}
+        </div>
+      </div>
+      <button type="button" class="round motion" id="pause" aria-label="Jeda animasi">{{ico('pause')}}{{ico('play')}}</button>
+    </div>
+  </section>
+
+  <section id="analisis" class="wrap block" aria-labelledby="judul-a">
+    <div class="section-head">
+      <div><div class="eyebrow"><span class="index">01</span> {{ 'Demo interaktif' if konfigurasi.demo else 'Klasifikasi gambar' }}</div>
+        <h2 id="judul-a">Analisis foto</h2>
+      </div>
+      <label class="picker"><span>Model aktif</span><span class="select">{{ico('layers')}}<select id="model" aria-label="Pilih model analisis">
+      {% for k in ['fokus','cnn','mobile'] %}<option value="{{k}}" {% if k==konfigurasi.info.pilihan %}selected{% endif %}>{{konfigurasi.info.nama_model[k]}}</option>{% endfor %}
+      </select>{{ico('chev')}}</span></label>
+    </div>
+    {% if konfigurasi.demo %}<div class="notice demo-tag">{{ico('info')}}<span>Demo ini memakai hasil asli untuk lima foto contoh. Jalankan proyek VS Code untuk menganalisis foto sendiri.</span></div>{% endif %}
+    <div role="alert" id="error" hidden></div>
+    <div class="analysis-grid">
+      <article class="panel inspect">
+        <div class="between tools">
+          <div class="tabs" id="photo-tabs" role="group" aria-label="Tampilan gambar">
+            <button type="button" data-view="asli" aria-pressed="true">Foto asli</button>
+            <button type="button" data-view="area" aria-pressed="false">Area fokus</button>
+            <button type="button" data-view="masukan" aria-pressed="false">Input model</button>
+            <button type="button" data-view="gradcam" aria-pressed="false">Grad-CAM</button>
+          </div>
+          <button class="plain square" id="enlarge" aria-label="Perbesar foto" title="Perbesar foto">{{ico('expand')}}</button>
+        </div>
+        <div id="stage">
+          <img id="scene" alt="Foto yang dianalisis">
+          <div class="panel-caption"><span id="caption"></span></div>
+          <div class="scanner"><span></span></div>
+          <div class="dropping">{{ico('upload')}}Lepaskan foto di sini</div>
+        </div>
+        <div class="between info-row">
+          <p id="hint" class="small"></p>
+          {% if not konfigurasi.demo %}<button type="button" data-upload class="plain change">{{ico('upload')}}Ganti foto</button><input type="file" accept="image/jpeg,image/png,image/webp" id="file" hidden>{% endif %}
+        </div>
+        <div class="between sample-header"><h3>Foto contoh</h3><span class="small">Data uji PTL</span></div>
+        <div class="thumbs" id="thumbs">
+          {% for item in konfigurasi.contoh %}
+          <button type="button" data-id="{{item.id}}" aria-pressed="false" aria-label="Contoh {{item.kelas}}"><span class="thumb"><img alt=""><span class="tick">{{ico('check')}}</span></span><span>{{['Merah','Hijau','Hijau + angka','Angka saja','Tanpa sinyal'][item.id]}}</span></button>
+          {% endfor %}
+        </div>
+      </article>
+      <article class="panel outcome" aria-labelledby="judul-hasil" id="outcome">
+        <div class="between"><h3 id="judul-hasil">Hasil prediksi</h3><span class="signal-tag" id="status">Memuat</span></div>
+        <div class="verdict" role="status" aria-live="polite">
+          <div class="led" id="led" aria-hidden="true"></div>
+          <div><div class="small" id="method">CNN Fokus</div><h3 id="label">Memeriksa foto…</h3><p><strong id="score">—</strong> skor model</p></div>
+        </div>
+        <h4>Skor per kelas</h4>
+        <div id="bars">{% for nama in konfigurasi.info.label %}
+          <div class="bar" data-idx="{{loop.index0}}"><div class="between"><span>{{nama}}</span><b>—</b></div><div class="track"><i></i></div></div>
+        {% endfor %}</div>
+        <div class="meaning"><p id="detail">Skor menunjukkan seberapa kuat model memilih tiap kelas.</p></div>
+        <div class="horizontal result-actions">
+          <button class="btn subtle" id="compare">{{ico('compare')}}Bandingkan model</button>
+          <button class="square" id="save" title="Unduh hasil dalam format PNG" aria-label="Unduh hasil dalam format PNG">{{ico('download')}}</button>
+        </div>
+      </article>
+    </div>
+    <aside class="notice">{{ico('info')}}<span><strong>Untuk demonstrasi akademik.</strong> Animasi kota berdiri sendiri. Jangan gunakan hasil prediksi untuk memutuskan kapan menyeberang.</span></aside>
+  </section>
+
+  <section id="performa" class="wrap block performance" aria-labelledby="judul-p">
+    <div class="section-head"><div><div class="eyebrow"><span class="index">02</span> Evaluasi model</div><h2 id="judul-p">Performa model</h2></div>
+      <p class="subtitle" id="performanceIntro"></p>
+    </div>
+    <div class="analysis-grid stats">
+      <article class="panel metrics">
+        <div class="between"><h3>Perbandingan hasil uji</h3><span class="tiny-label">Makro per kelas</span></div>
+        <div class="tabs" id="metrics" role="group" aria-label="Pilih metrik">
+          <button data-attr="akurasi" aria-pressed="true">Akurasi</button>
+          <button data-attr="F1_makro" aria-pressed="false">F1 makro</button>
+          <button data-attr="presisi_makro" aria-pressed="false">Presisi</button>
+          <button data-attr="recall_makro" aria-pressed="false">Recall</button>
+        </div>
+        <p id="metric-desc" class="small"></p>
+        <div id="race">
+           {% for k in ['fokus','cnn','mobile'] %}<button type="button" class="model-row" data-net="{{k}}" aria-pressed="false">
+             <span class="between"><span>{{konfigurasi.info.nama_model[k]}} {% if k==konfigurasi.info.pilihan %}<span class="chosen">Pilihan utama</span>{% endif %}</span><b></b></span>
+             <span class="track"><i></i></span>
+           </button>{% endfor %}
+        </div>
+        <p class="small" id="winner"></p>
+      </article>
+      <article class="panel matrix">
+        <div class="between"><h3>Matriks kebingungan</h3>
+          <label class="select compact"><select id="matrix-select" aria-label="Model untuk matriks kebingungan">{% for k in ['fokus','cnn','mobile'] %}<option value="{{k}}">{{konfigurasi.info.nama_model[k]}}</option>{% endfor %}</select>{{ico('chev')}}</label>
+        </div>
+        <p class="small">Baris menunjukkan kelas asli dan kolom menunjukkan prediksi. Pilih kotak untuk melihat rinciannya.</p>
+        <div class="heat" id="heat"></div><p id="explain" class="small" role="status"></p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap between">{{brand()}}<div class="signature">Muhammad Rezky Maulana <span>·</span> UAP Pembelajaran Mesin</div><div class="horizontal"><a href="https://github.com/samuelyu2002/ImVisible" rel="noreferrer" target="_blank">Dataset PTL {{ico('rightup')}}</a><a href="#beranda" class="round" aria-label="Kembali ke atas">{{ico('up')}}</a></div></div></footer>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="between"><h2 id="guideTitle">Panduan singkat</h2><button data-close class="square" aria-label="Tutup panduan">{{ico('close')}}</button></div>
+  <ol class="steps">
+    <li><h3>Pilih foto penyeberangan</h3><p>{% if konfigurasi.demo %}Pilih satu dari lima foto contoh. Buka proyek VS Code untuk mengunggah foto baru.{% else %}Coba foto contoh atau unggah JPG, PNG, atau WebP hingga 10 MiB dan 20 megapiksel. Gunakan foto mendatar dengan lampu pejalan kaki di separuh atas.{% endif %}</p></li>
+    <li><h3>Periksa area yang dibaca</h3><p>CNN Fokus menyusun sembilan area kontras menjadi satu mosaik. CNN panorama dan MobileNetV2 membaca bagian atas foto. Grad-CAM menandai bagian masukan yang mendukung prediksi.</p></li>
+    <li><h3>Bandingkan ketiga model</h3><p>Pilih <b>Bandingkan model</b> untuk memeriksa foto yang sama. Tombol unduh menyimpan ringkasan prediksi sebagai gambar PNG.</p></li>
+    <li><h3>Perhatikan keterbatasan</h3><p>Label PTL menggambarkan sinyal utama pada foto dari Shanghai. Model tidak membaca jumlah detik. Skor tinggi masih bisa salah, terutama jika ada beberapa lampu dalam satu foto.</p></li>
+  </ol>
+  <div class="notice">{{ico('info')}}<span>Kontrol Malam dan tombol jeda hanya mengubah ilustrasi kota.</span></div>
+</dialog>
+<dialog id="zoom" class="wide" aria-labelledby="zoom-title">
+  <div class="between"><h3 id="zoom-title">Foto asli</h3><button data-close class="square" aria-label="Tutup foto">{{ico('close')}}</button></div>
+  <img id="zoom-image" alt="Tampilan diperbesar"><p id="zoom-text" class="small"></p>
+</dialog>
+<dialog id="comparison" aria-labelledby="compare-title">
+  <div class="between"><h2 id="compare-title">Satu foto, tiga model</h2><button data-close class="square" aria-label="Tutup perbandingan">{{ico('close')}}</button></div>
+  <p id="compare-source"></p><div id="compare-rows"></div>
+  <p class="small">Skor adalah keluaran softmax untuk kelas teratas. Bandingkan dengan label asli jika tersedia. Skor tiap model belum dikalibrasi.</p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script type="application/json" id="config">{{ konfigurasi|tojson }}</script>
+<script src="/static/js/walkers.js"></script>
+<script src="/static/js/city.js"></script>
+<script src="/static/js/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "0_red.jpg",
+    "asal": "john_IMG_2193.jpg",
+    "id": 0,
+    "kelas": "Merah"
+  },
+  {
+    "file": "1_green.jpg",
+    "asal": "john_IMG_2789.jpg",
+    "id": 1,
+    "kelas": "Hijau"
+  },
+  {
+    "file": "2_countdown_green.jpg",
+    "asal": "john_IMG_0808.jpg",
+    "id": 2,
+    "kelas": "Hijau + hitung mundur"
+  },
+  {
+    "file": "3_countdown_blank.jpg",
+    "asal": "heon_IMG_1327.JPG",
+    "id": 3,
+    "kelas": "Hitung mundur saja"
+  },
+  {
+    "file": "4_none.jpg",
+    "asal": "heon_IMG_1086.JPG",
+    "id": 4,
+    "kelas": "Tanpa sinyal"
+  }
+]
