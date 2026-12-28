@@ -139,7 +139,7 @@ Pada [contoh hijau + hitung mundur](contoh/2_countdown_green.jpg), CNN Fokus mem
 
 ## 5. Live Demo Link
 
-🚀 [Buka Website CrossLight AI]([uap-machine-learning-production-936dd252.up.railway.app](http://uap-machine-learning-production-936dd252.up.railway.app/))
+🚀 [Buka Website CrossLight AI]([uap-machine-learning-production-936dd252.up.railway.app](http://uap-machine-learning-production-936dd252.up.railway.app/)
 
 Lihat [panduan deployment](DEPLOY.md) untuk menjalankan aplikasi di server publik. Untuk pratinjau tanpa instalasi, unduh [demo HTML](CrossLight_AI_Demo.html) lalu buka di peramban. Pratinjau ini terbatas pada lima contoh dengan hasil yang sudah dihitung. Fitur unggah foto baru memerlukan aplikasi Flask.
 
